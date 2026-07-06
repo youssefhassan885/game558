@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="🧩 Puzzle City - لعبة تركيب الصور الذكية مع نظام تقييم متطور وميداليات وإنجازات" />
+    <meta name="author" content="البشمهندس يوسف حسن" />
+    <title>🧩 Puzzle City | مدينة الألغاز</title>
+    <style>
+        /* ============================================================
+           RESET & BASE STYLES
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --gold: #ffd700;
+            --dark: #0f0c29;
+            --darker: #1a1a2e;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            --radius: 40px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark), #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            z-index: 0;
+            animation: bgPulse 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* ============================================================
+           MAIN CONTAINER
+           ============================================================ */
+        .game-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: var(--radius);
+            padding: 35px;
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 1;
+            animation: containerIn 0.8s ease;
+        }
+
+        @keyframes containerIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ============================================================
+           HEADER
+           ============================================================ */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #f7971e, #ffd200, #f7971e);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+            text-shadow: none;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 0% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .game-title small {
+            font-size: 0.6rem;
+            -webkit-text-fill-color: rgba(255, 255, 255, 0.4);
+            display: block;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+
+        .developer-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 6px 16px 6px 12px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .developer-badge .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), #f7971e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .developer-badge .dev-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .developer-badge .dev-name small {
+            display: block;
+            font-weight: 400;
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            transform: scale(0);
+            transition: transform 0.5s ease;
+        }
+
+        .btn:hover::after {
+            transform: scale(1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 6px 25px rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-social {
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-social:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-social.instagram {
+            color: #E4405F;
+        }
+
+        .btn-social.instagram:hover {
+            box-shadow: 0 6px 25px rgba(228, 64, 95, 0.3);
+        }
+
+        select {
+            padding: 10px 18px;
+            padding-right: 40px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-weight: 500;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            font-size: 0.9rem;
+        }
+
+        select:hover {
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        select option {
+            background: var(--darker);
+            color: #fff;
+        }
+
+        /* ============================================================
+           STATS BAR
+           ============================================================ */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 30px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .stat-item .value {
+            display: block;
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item .value.gold {
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .stat-item .value.green {
+            color: #4ade80;
+            text-shadow: 0 0 30px rgba(74, 222, 128, 0.2);
+        }
+
+        .stat-item .value.pink {
+            color: #f472b6;
+            text-shadow: 0 0 30px rgba(244, 114, 182, 0.2);
+        }
+
+        .stat-item .label-icon {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ============================================================
+           IMAGE SELECTOR
+           ============================================================ */
+        .image-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding: 5px 5px 15px 5px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .image-selector::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .image-selector::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .image-selector::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+
+        .img-option {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            overflow: hidden;
+            background: var(--darker);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .img-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .img-option:hover img {
+            transform: scale(1.1);
+        }
+
+        .img-option .img-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: #fff;
+            font-size: 0.55rem;
+            padding: 20px 4px 6px;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .img-option:hover .img-label {
+            opacity: 1;
+        }
+
+        .img-option:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .img-option.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.2);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .img-option.active::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--gold);
+            color: var(--dark);
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================================
+           PUZZLE GRID
+           ============================================================ */
+        .puzzle-grid {
+            display: grid;
+            gap: 5px;
+            margin: 20px auto;
+            max-width: 550px;
+            aspect-ratio: 1;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 24px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .puzzle-piece {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--darker);
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            aspect-ratio: 1;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .puzzle-piece:not(.empty):hover {
+            transform: scale(1.04);
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 25px rgba(255, 215, 0, 0.1);
+            z-index: 2;
+        }
+
+        .puzzle-piece:not(.empty):active {
+            transform: scale(0.92);
+        }
+
+        .puzzle-piece .piece-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .puzzle-piece.empty {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px dashed rgba(255, 255, 255, 0.05);
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .puzzle-piece.empty::after {
+            content: '⬜';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            opacity: 0.15;
+        }
+
+        /* Animations */
+        .puzzle-piece.shake {
+            animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            10% {
+                transform: translateX(-8px) rotate(-2deg);
+            }
+            20% {
+                transform: translateX(8px) rotate(2deg);
+            }
+            30% {
+                transform: translateX(-6px);
+            }
+            40% {
+                transform: translateX(6px);
+            }
+            50% {
+                transform: translateX(-4px);
+            }
+            60% {
+                transform: translateX(4px);
+            }
+            70% {
+                transform: translateX(-2px);
+            }
+            80% {
+                transform: translateX(2px);
+            }
+            90% {
+                transform: translateX(0);
+            }
+        }
+
+        .puzzle-piece.pop {
+            animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.6) rotate(-10deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.15) rotate(3deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .puzzle-piece.slide-in {
+            animation: slideIn 0.4s ease both;
+        }
+
+        @keyframes slideIn {
+            0% {
+                transform: scale(0.8) translateY(30px) rotate(-5deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) translateY(0) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        .puzzle-piece.success-glow {
+            animation: successGlow 0.8s ease;
+        }
+
+        @keyframes successGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 0 rgba(74, 222, 128, 0);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(74, 222, 128, 0.4);
+            }
+        }
+
+        /* ============================================================
+           WIN OVERLAY
+           ============================================================ */
+        .win-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: overlayIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .win-overlay.show {
+            display: flex;
+        }
+
+        @keyframes overlayIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .win-card {
+            background: linear-gradient(145deg, var(--darker), #16213e);
+            border-radius: 50px;
+            padding: 50px 40px;
+            max-width: 500px;
+            width: 92%;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.12);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .win-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.04) 0%, transparent 70%);
+            animation: rotateBg 30s linear infinite;
+        }
+
+        @keyframes rotateBg {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .win-card>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        .win-card .trophy {
+            font-size: 4.5rem;
+            display: block;
+            margin-bottom: 5px;
+            animation: bounceTrophy 2s ease infinite;
+        }
+
+        @keyframes bounceTrophy {
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-12px) scale(1.05);
+            }
+        }
+
+        .win-card h2 {
+            color: var(--gold);
+            font-size: 2.8rem;
+            margin-bottom: 2px;
+            font-weight: 800;
+        }
+
+        .win-card .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .win-card .stars {
+            font-size: 4rem;
+            margin: 10px 0 15px;
+            letter-spacing: 8px;
+            animation: starPulse 2s ease infinite;
+        }
+
+        @keyframes starPulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .win-card .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+        }
+
+        .win-card .stats-grid .num {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .win-card .stats-grid .num.gold-text {
+            color: var(--gold);
+        }
+
+        .win-card .achievement {
+            background: rgba(255, 215, 0, 0.06);
+            border-radius: 24px;
+            padding: 20px;
+            margin: 15px 0 20px;
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .win-card .achievement .badge {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .win-card .achievement .ach-text {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .btn-play-again {
+            padding: 16px 50px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: var(--dark);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 5px;
+            box-shadow: 0 4px 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-play-again:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-play-again:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================================
+           CONFETTI
+           ============================================================ */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            animation: confettiFall linear forwards;
+            font-size: 18px;
+            user-select: none;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================================
+           DEVELOPER CREDIT - ENHANCED
+           ============================================================ */
+        .developer-section {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .developer-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .developer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), #f7971e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .developer-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+        }
+
+        .developer-text strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .developer-text .heart {
+            color: #f472b6;
+            display: inline-block;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .social-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        .social-link.instagram:hover {
+            background: rgba(228, 64, 95, 0.15);
+            border-color: rgba(228, 64, 95, 0.3);
+            color: #E4405F;
+            box-shadow: 0 4px 20px rgba(228, 64, 95, 0.1);
+        }
+
+        .social-link.phone:hover {
+            background: rgba(37, 211, 102, 0.15);
+            border-color: rgba(37, 211, 102, 0.3);
+            color: #25D366;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.1);
+        }
+
+        .social-link.github:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        /* ============================================================
+           RESPONSIVE DESIGN
+           ============================================================ */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 18px;
+                border-radius: 25px;
+            }
+
+            .game-title {
+                font-size: 1.6rem;
+            }
+
+            .stats {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+                padding: 10px 12px;
+                border-radius: 20px;
+            }
+
+            .stat-item .value {
+                font-size: 1.1rem;
+            }
+            .stat-item {
+                font-size: 0.55rem;
+            }
+            .stat-item .label-icon {
+                font-size: 0.9rem;
+            }
+
+            .win-card {
+                padding: 30px 20px;
+                border-radius: 30px;
+            }
+            .win-card h2 {
+                font-size: 2rem;
+            }
+            .win-card .stars {
+                font-size: 3rem;
+            }
+            .win-card .trophy {
+                font-size: 3.5rem;
+            }
+
+            .img-option {
+                width: 60px;
+                height: 60px;
+                border-radius: 14px;
+            }
+
+            .puzzle-grid {
+                gap: 4px;
+                padding: 6px;
+                border-radius: 16px;
+            }
+            .puzzle-piece {
+                border-radius: 8px;
+                border-width: 1.5px;
+            }
+
+            .controls .btn {
+                padding: 8px 14px;
+                font-size: 0.78rem;
+            }
+            select {
+                padding: 8px 14px;
+                padding-right: 35px;
+                font-size: 0.78rem;
+            }
+
+            .developer-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .developer-info {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .social-link {
+                padding: 5px 12px;
+                font-size: 0.7rem;
+            }
+
+            .developer-badge .dev-name {
+                font-size: 0.7rem;
+            }
+            .developer-badge .avatar {
+                width: 26px;
+                height: 26px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 12px;
+                border-radius: 18px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .game-title {
+                text-align: center;
+                font-size: 1.4rem;
+            }
+            .game-title small {
+                font-size: 0.5rem;
+            }
+
+            .controls {
+                justify-content: center;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 4px;
+                padding: 8px 10px;
+            }
+            .stat-item .value {
+                font-size: 1rem;
+            }
+
+            .img-option {
+                width: 50px;
+                height: 50px;
+                border-radius: 12px;
+            }
+            .img-option .img-label {
+                font-size: 0.45rem;
+                padding: 12px 2px 4px;
+            }
+
+            .puzzle-grid {
+                gap: 3px;
+                padding: 4px;
+                max-width: 100%;
+                border-radius: 12px;
+            }
+            .puzzle-piece {
+                border-radius: 5px;
+                border-width: 1px;
+            }
+            .puzzle-piece.empty::after {
+                font-size: 1.2rem;
+            }
+
+            .win-card {
+                padding: 20px 15px;
+                border-radius: 24px;
+            }
+            .win-card h2 {
+                font-size: 1.6rem;
+            }
+            .win-card .stars {
+                font-size: 2.5rem;
+                letter-spacing: 4px;
+            }
+            .win-card .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .win-card .stats-grid .num {
+                font-size: 1.4rem;
+            }
+            .win-card .trophy {
+                font-size: 3rem;
+            }
+            .btn-play-again {
+                padding: 12px 30px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* ============================================================
+           SCROLLBAR
+           ============================================================ */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #7b93f5, #8b5fbf);
+        }
+
+        /* ============================================================
+           TOOLTIP
+           ============================================================ */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--darker);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN GAME CONTAINER
+    ============================================================ -->
+    <div class="game-container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1 class="game-title">
+                    🧩 مدينة الألغاز
+                    <small>PUZZLE CITY</small>
+                </h1>
+            </div>
+            <div class="controls">
+                <div class="developer-badge">
+                    <div class="avatar">👨‍💻</div>
+                    <div class="dev-name">
+                        يوسف حسن
+                        <small>البشمهندس</small>
+                    </div>
+                </div>
+                <select id="difficultySelect">
+                    <option value="3">🟢 سهل 3×3</option>
+                    <option value="4" selected>🟡 متوسط 4×4</option>
+                    <option value="5">🔴 صعب 5×5</option>
+                    <option value="6">🔴🔴 خارق 6×6</option>
+                </select>
+                <button class="btn btn-secondary" id="shuffleBtn" title="إعادة ترتيب القطع عشوائياً">🔀 خلط</button>
+                <button class="btn btn-gold" id="resetBtn" title="بدء لعبة جديدة">🔄 جديد</button>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat-item">
+                <span class="label-icon">🎯</span>
+                الحركات
+                <span class="value" id="movesDisplay">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="label-icon">⏱️</span>
+                الوقت
+                <span class="value" id="timerDisplay">00:00</span>
+            </div>
+            <div class="stat-item">
+                <span class="label-icon">🏆</span>
+                أفضل نتيجة
+                <span class="value gold" id="highScoreDisplay">--</span>
+            </div>
+            <div class="stat-item">
+                <span class="label-icon">🏅</span>
+                الميداليات
+                <span class="value green" id="medalDisplay">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="label-icon">📊</span>
+                المستوى
+                <span class="value pink" id="levelDisplay">4×4</span>
+            </div>
+        </div>
+
+        <!-- IMAGE SELECTOR - 8 IMAGES -->
+        <div class="image-selector" id="imageSelector">
+            <!-- سيتم إنشاؤها بواسطة JavaScript -->
+        </div>
+
+        <!-- PUZZLE GRID -->
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+
+        <!-- DEVELOPER SECTION -->
+        <div class="developer-section">
+            <div class="developer-info">
+                <div class="developer-avatar">👨‍💻</div>
+                <div class="developer-text">
+                    مطور بواسطة <strong>البشمهندس يوسف حسن</strong>
+                    <span class="heart">❤️</span>
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="https://instagram.com/youssef_hassan196" target="_blank" class="social-link instagram" title="تابعني على انستجرام">
+                    📸 انستجرام
+                </a>
+                <a href="tel:+201023155515" class="social-link phone" title="اتصل بي">
+                    📱 01023155515
+                </a>
+                <a href="https://github.com/YoussefHassan" target="_blank" class="social-link github" title="شوف الكود على جيت هاب">
+                    💻 GitHub
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    WIN OVERLAY
+    ============================================================ -->
+    <div class="win-overlay" id="winOverlay">
+        <div class="win-card">
+            <span class="trophy">🏆</span>
+            <h2>🎉 أحسنت!</h2>
+            <p class="subtitle">لقد أكملت اللغز بنجاح</p>
+            <div class="stars" id="starsDisplay">⭐⭐⭐</div>
+            <div class="stats-grid">
+                <div>
+                    🎯 الحركات
+                    <span class="num" id="winMoves">0</span>
+                </div>
+                <div>
+                    ⏱️ الوقت
+                    <span class="num gold-text" id="winTime">00:00</span>
+                </div>
+            </div>
+            <div class="achievement" id="achievementDisplay">
+                <span class="badge">🏆</span>
+                <span class="ach-text" id="achievementText">أول فوز!</span>
+            </div>
+            <button class="btn-play-again" id="playAgainBtn">🔄 العب مرة أخرى</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    CONFETTI CONTAINER
+    ============================================================ -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <!-- ============================================================
+    JAVASCRIPT - FULL GAME LOGIC
+    ============================================================ -->
+    <script>
+        // ============================================================
+        //  🧩 PUZZLE CITY - PROFESSIONAL EDITION
+        //  Developed by: البشمهندس يوسف حسن
+        //  Instagram: @youssef_hassan196
+        //  Phone: 01023155515
+        //  GitHub: YoussefHassan
+        // ============================================================
+
+        // ---------- CONFIG: 8 IMAGES ----------
+        const IMAGES = [
+            'https://picsum.photos/seed/mountain1/500/500',
+            'https://picsum.photos/seed/sunset2/500/500',
+            'https://picsum.photos/seed/ocean3/500/500',
+            'https://picsum.photos/seed/flower4/500/500',
+            'https://picsum.photos/seed/city5/500/500',
+            'https://picsum.photos/seed/forest6/500/500',
+            'https://picsum.photos/seed/desert7/500/500',
+            'https://picsum.photos/seed/night8/500/500',
+        ];
+
+        const IMAGE_NAMES = [
+            '🏔️ جبال الألب',
+            '🌅 غروب الشاطئ',
+            '🌊 أعماق المحيط',
+            '🌺 بستان الزهور',
+            '🏙️ أضواء المدينة',
+            '🌲 غابة سحرية',
+            '🏜️ صحراء ذهبية',
+            '🌃 ليلة مرصعة'
+        ];
+
+        // ---------- STATE ----------
+        let gridSize = 4;
+        let currentImage = 0;
+        let pieces = [];
+        let emptyIndex = 0;
+        let moves = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isGameOver = false;
+        let isAnimating = false;
+        let gameStarted = false;
+
+        // High Score
+        let highScore = { moves: Infinity, time: Infinity, medals: 0 };
+
+        // DOM refs
+        const gridEl = document.getElementById('puzzleGrid');
+        const movesDisplay = document.getElementById('movesDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const medalDisplay = document.getElementById('medalDisplay');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const winOverlay = document.getElementById('winOverlay');
+        const winMoves = document.getElementById('winMoves');
+        const winTime = document.getElementById('winTime');
+        const starsDisplay = document.getElementById('starsDisplay');
+        const achievementDisplay = document.getElementById('achievementDisplay');
+        const achievementText = document.getElementById('achievementText');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const imageSelector = document.getElementById('imageSelector');
+        const confettiContainer = document.getElementById('confettiContainer');
+
+        // ---------- HIGH SCORE ----------
+        function loadHighScore() {
+            try {
+                const data = localStorage.getItem('puzzleCityHighScore');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    highScore.moves = parsed.moves ?? Infinity;
+                    highScore.time = parsed.time ?? Infinity;
+                    highScore.medals = parsed.medals ?? 0;
+                }
+            } catch (_) { /* ignore */ }
+            updateHighScoreDisplay();
+        }
+
+        function saveHighScore() {
+            localStorage.setItem('puzzleCityHighScore', JSON.stringify({
+                moves: highScore.moves,
+                time: highScore.time,
+                medals: highScore.medals,
+            }));
+        }
+
+        function updateHighScoreDisplay() {
+            if (highScore.moves === Infinity) {
+                highScoreDisplay.textContent = '--';
+            } else {
+                highScoreDisplay.textContent = `${highScore.moves} حركات`;
+            }
+            medalDisplay.textContent = highScore.medals;
+            levelDisplay.textContent = `${gridSize}×${gridSize}`;
+        }
+
+        // ---------- HELPERS ----------
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ---------- BUILD IMAGE SELECTOR (8 Images) ----------
+        function buildImageSelector() {
+            imageSelector.innerHTML = '';
+            IMAGES.forEach((url, index) => {
+                const div = document.createElement('div');
+                div.className = 'img-option' + (index === currentImage ? ' active' : '');
+                div.innerHTML = `
+                    <img src="${url}" alt="${IMAGE_NAMES[index]}" loading="lazy" />
+                    <span class="img-label">${IMAGE_NAMES[index]}</span>
+                `;
+                div.addEventListener('click', () => {
+                    if (isAnimating) return;
+                    currentImage = index;
+                    document.querySelectorAll('.img-option').forEach(el => el.classList.remove('active'));
+                    div.classList.add('active');
+                    resetGame();
+                });
+                imageSelector.appendChild(div);
+            });
+        }
+
+        // ---------- BUILD PUZZLE ----------
+        function buildPuzzle() {
+            const total = gridSize * gridSize;
+            pieces = [];
+            for (let i = 0; i < total - 1; i++) {
+                pieces.push(i);
+            }
+            pieces.push(null);
+            emptyIndex = total - 1;
+
+            if (!gameStarted) {
+                shufflePuzzle();
+                gameStarted = true;
+            }
+
+            renderPuzzle();
+        }
+
+        function shufflePuzzle() {
+            const iterations = gridSize === 6 ? 400 : 250;
+            for (let i = 0; i < iterations; i++) {
+                const neighbors = getNeighbors(emptyIndex);
+                const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+                swapPieces(emptyIndex, randomNeighbor);
+            }
+            moves = 0;
+            timerSeconds = 0;
+            timerDisplay.textContent = '00:00';
+            movesDisplay.textContent = '0';
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isGameOver = false;
+            winOverlay.classList.remove('show');
+            confettiContainer.innerHTML = '';
+            renderPuzzle();
+        }
+
+        function getNeighbors(index) {
+            const row = Math.floor(index / gridSize);
+            const col = index % gridSize;
+            const neighbors = [];
+            if (row > 0) neighbors.push(index - gridSize);
+            if (row < gridSize - 1) neighbors.push(index + gridSize);
+            if (col > 0) neighbors.push(index - 1);
+            if (col < gridSize - 1) neighbors.push(index + 1);
+            return neighbors;
+        }
+
+        function swapPieces(i, j) {
+            [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            if (i === emptyIndex) emptyIndex = j;
+            else if (j === emptyIndex) emptyIndex = i;
+        }
+
+        function isSolved() {
+            for (let i = 0; i < pieces.length - 1; i++) {
+                if (pieces[i] !== i) return false;
+            }
+            return pieces[pieces.length - 1] === null;
+        }
+
+        // ---------- RENDER ----------
+        function renderPuzzle() {
+            gridEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            gridEl.innerHTML = '';
+
+            pieces.forEach((piece, index) => {
+                const div = document.createElement('div');
+                div.className = 'puzzle-piece slide-in';
+                div.style.animationDelay = `${index * 12}ms`;
+
+                if (piece === null) {
+                    div.classList.add('empty');
+                } else {
+                    const row = Math.floor(piece / gridSize);
+                    const col = piece % gridSize;
+                    div.style.backgroundImage = `url(${IMAGES[currentImage]})`;
+                    div.style.backgroundSize = `${gridSize * 100}% ${gridSize * 100}%`;
+                    div.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`;
+                    div.style.backgroundRepeat = 'no-repeat';
+                    div.dataset.correctIndex = piece;
+                }
+
+                div.dataset.index = index;
+                div.addEventListener('click', () => onPieceClick(index));
+                gridEl.appendChild(div);
+            });
+
+            // Update level display
+            levelDisplay.textContent = `${gridSize}×${gridSize}`;
+        }
+
+        // ---------- CLICK LOGIC ----------
+        function onPieceClick(index) {
+            if (isGameOver || isAnimating) return;
+            if (pieces[index] === null) return;
+
+            // Start timer on first move
+            if (!timerInterval && moves === 0 && !isGameOver) {
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    timerDisplay.textContent = formatTime(timerSeconds);
+                }, 1000);
+            }
+
+            const neighbors = getNeighbors(emptyIndex);
+            if (!neighbors.includes(index)) {
+                const el = gridEl.children[index];
+                el.classList.remove('shake');
+                void el.offsetWidth;
+                el.classList.add('shake');
+                setTimeout(() => el.classList.remove('shake'), 500);
+                return;
+            }
+
+            moves++;
+            movesDisplay.textContent = moves;
+
+            swapPieces(index, emptyIndex);
+            renderPuzzle();
+
+            if (isSolved()) {
+                finishGame();
+            }
+        }
+
+        // ---------- FINISH GAME ----------
+        function finishGame() {
+            if (isGameOver) return;
+            isGameOver = true;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            const finalMoves = moves;
+            const finalTime = timerSeconds;
+
+            // Stars calculation based on grid size
+            const maxMoves = gridSize === 3 ? 30 : gridSize === 4 ? 50 : gridSize === 5 ? 80 : 120;
+            const maxTime = gridSize === 3 ? 45 : gridSize === 4 ? 75 : gridSize === 5 ? 120 : 180;
+
+            let stars = 1;
+            if (finalMoves <= maxMoves * 0.35 && finalTime <= maxTime * 0.35) stars = 3;
+            else if (finalMoves <= maxMoves * 0.65 && finalTime <= maxTime * 0.65) stars = 2;
+
+            const starsStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+            // Achievement system
+            let achievement = '';
+            let badge = '🏆';
+            let isNewMedal = false;
+
+            if (highScore.moves === Infinity) {
+                achievement = '🎯 أول فوز! 🎯';
+                badge = '🏆';
+                isNewMedal = true;
+            } else if (stars === 3) {
+                achievement = '🌟 مايسترو! 3 نجوم 🌟';
+                badge = '🌟';
+                isNewMedal = true;
+            } else if (finalTime < 30) {
+                achievement = '⚡ سريع البديهة! ⚡';
+                badge = '⚡';
+                isNewMedal = true;
+            } else if (finalMoves < highScore.moves) {
+                achievement = `📈 رقم قياسي جديد! ${finalMoves} حركات 📈`;
+                badge = '📈';
+                isNewMedal = true;
+            } else if (gridSize === 6 && finalMoves < 100) {
+                achievement = '🔥 أسطورة 6×6! 🔥';
+                badge = '🔥';
+                isNewMedal = true;
+            } else {
+                achievement = '💪 عمل رائع! استمر 💪';
+                badge = '💪';
+            }
+
+            // Update high score
+            if (finalMoves < highScore.moves) {
+                highScore.moves = finalMoves;
+            }
+            if (finalTime < highScore.time) {
+                highScore.time = finalTime;
+            }
+            if (isNewMedal) {
+                highScore.medals++;
+            }
+            saveHighScore();
+            updateHighScoreDisplay();
+
+            // Show win overlay
+            winMoves.textContent = finalMoves;
+            winTime.textContent = formatTime(finalTime);
+            starsDisplay.textContent = starsStr;
+            achievementText.textContent = achievement;
+            achievementDisplay.querySelector('.badge').textContent = badge;
+
+            // Add success glow to all pieces
+            document.querySelectorAll('.puzzle-piece:not(.empty)').forEach(el => {
+                el.classList.add('success-glow');
+            });
+
+            setTimeout(() => {
+                winOverlay.classList.add('show');
+                spawnConfetti();
+            }, 500);
+        }
+
+        // ---------- CONFETTI ----------
+        function spawnConfetti() {
+            confettiContainer.innerHTML = '';
+            const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#ff9ff3', '#54a0ff', '#5f27cd', '#ff6348',
+                '#7bed9f', '#f368e0', '#00d2d3'
+            ];
+            const shapes = ['■', '●', '▲', '★', '♦', '♥', '◆', '⬢', '❖', '✦'];
+
+            const count = gridSize === 6 ? 200 : 150;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.color = colors[Math.floor(Math.random() * colors.length)];
+                el.style.fontSize = (12 + Math.random() * 24) + 'px';
+                el.style.animationDuration = (2.5 + Math.random() * 4) + 's';
+                el.style.animationDelay = Math.random() * 3 + 's';
+                el.style.transform = `rotate(${Math.random() * 360}deg)`;
+                el.style.opacity = 0.8 + Math.random() * 0.2;
+                confettiContainer.appendChild(el);
+            }
+
+            setTimeout(() => {
+                confettiContainer.innerHTML = '';
+            }, 7000);
+        }
+
+        // ---------- RESET ----------
+        function resetGame() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            moves = 0;
+            timerSeconds = 0;
+            isGameOver = false;
+            gameStarted = true;
+            winOverlay.classList.remove('show');
+            confettiContainer.innerHTML = '';
+            movesDisplay.textContent = '0';
+            timerDisplay.textContent = '00:00';
+            buildPuzzle();
+        }
+
+        // ---------- EVENTS ----------
+        difficultySelect.addEventListener('change', (e) => {
+            gridSize = parseInt(e.target.value);
+            resetGame();
+        });
+
+        shuffleBtn.addEventListener('click', () => {
+            shufflePuzzle();
+            renderPuzzle();
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+        playAgainBtn.addEventListener('click', resetGame);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') resetGame();
+            if (e.key === 's' || e.key === 'S') {
+                shufflePuzzle();
+                renderPuzzle();
+            }
+            if (e.key === 'Escape') winOverlay.classList.remove('show');
+        });
+
+        // ---------- INIT ----------
+        loadHighScore();
+        buildImageSelector();
+        buildPuzzle();
+
+        // Developer info in console
+        console.log('🧩 Puzzle City - Professional Edition');
+        console.log('👨‍💻 Developed by: البشمهندس يوسف حسن');
+        console.log('📸 Instagram: @youssef_hassan196');
+        console.log('📱 Phone: 01023155515');
+        console.log('💻 GitHub: YoussefHassan');
+        console.log('📐 Grid Size:', gridSize + '×' + gridSize);
+        console.log('🖼️ Image:', IMAGE_NAMES[currentImage]);
+        console.log('🎮 Enjoy the game!');
+    </script>
+
+</body>
+</html>
